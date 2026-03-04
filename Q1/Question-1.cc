@@ -1,22 +1,62 @@
+// Decodes WheelSpeedRR from a candump log using the ECU_WheelSpeed DBC definition.
+// Signal: bit 32, 16-bit, little-endian, signed, scale 0.1 km/h
+
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <sstream>
 
-// Question 1: This is an extension task that requires you to decode sensor data from a CAN log file.
-// CAN (Controller Area Network) is a communication standard used in automotive applications (including Redback cars)
-// to allow communication between sensors and controllers.
-//
-// Your Task: Using the definition in the Sensors.dbc file, extract the "WheelSpeedRR" values
-// from the candump.log file. Parse these values correctly and store them in an output.txt file with the following format:
-// (<UNIX_TIME>): <DECODED_VALUE>
-// eg:
-// (1705638753.913408): 1234.5
-// (1705638754.915609): 6789.0
-// ...
-// The above values are not real numbers; they are only there to show the expected data output format.
-// You do not need to use any external libraries. Use the resources below to understand how to extract sensor data.
-// Hint: Think about manual bit masking and shifting, data types required,
-// what formats are used to represent values, etc.
-// Resources:
-// https://www.csselectronics.com/pages/can-bus-simple-intro-tutorial
-// https://www.csselectronics.com/pages/can-dbc-file-database-intro
+// From DBC: BO_ 1797 ECU_WheelSpeed, SG_ WheelSpeedRR : 32|16@1- (0.1,0)
+#define TARGET_CAN_ID    1797
+#define SIGNAL_START_BIT 32
+#define SCALE_FACTOR     0.1
+#define OFFSET           0.0
+
+int main() {
+
+    std::ifstream input_file("candump.log");
+    std::ofstream output_file("output.txt");
+
+    std::string current_line;
+
+    while (std::getline(input_file, current_line)) {
+
+        std::istringstream line_stream(current_line);
+
+        std::string timestamp;
+        std::string interface_name;
+        std::string id_and_data;
+
+        line_stream >> timestamp >> interface_name >> id_and_data;
+
+        size_t hash_position = id_and_data.find('#');
+        std::string id_hex_num   = id_and_data.substr(0, hash_position);
+        std::string data_hex_num = id_and_data.substr(hash_position + 1);
+
+        int can_id = std::stoi(id_hex_num, 0, 16);
+
+        if (can_id != TARGET_CAN_ID) {
+            continue;
+        }
+
+        unsigned char data_bytes[8] = {};
+        int bytes_num = (int)data_hex_num.length() / 2;
+
+        for (int i = 0; i < bytes_num; i++) {
+            std::string one_byte_hex = data_hex_num.substr(i * 2, 2);
+            data_bytes[i] = (unsigned char)std::stoi(one_byte_hex, 0, 16);
+        }
+
+        int byte_index           = SIGNAL_START_BIT / 8;
+        int16_t raw_signal_value = (int16_t)(data_bytes[byte_index] | (data_bytes[byte_index + 1] << 8));
+
+        double decoded_value = (raw_signal_value * SCALE_FACTOR) + OFFSET;
+
+        output_file << timestamp << ": " << std::fixed << decoded_value << std::endl;
+    }
+
+    input_file.close();
+    output_file.close();
+
+    return 0;
+}

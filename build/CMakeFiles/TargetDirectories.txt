@@ -1,0 +1,6 @@
+/Users/mohammedal-khayat/RedBack/av-technical-assessment/build/CMakeFiles/Question-1-out.dir
+/Users/mohammedal-khayat/RedBack/av-technical-assessment/build/CMakeFiles/Question-2-out.dir
+/Users/mohammedal-khayat/RedBack/av-technical-assessment/build/CMakeFiles/Question-3-out.dir
+/Users/mohammedal-khayat/RedBack/av-technical-assessment/build/CMakeFiles/test.dir
+/Users/mohammedal-khayat/RedBack/av-technical-assessment/build/CMakeFiles/edit_cache.dir
+/Users/mohammedal-khayat/RedBack/av-technical-assessment/build/CMakeFiles/rebuild_cache.dir
