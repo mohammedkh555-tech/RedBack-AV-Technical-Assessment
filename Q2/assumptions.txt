@@ -1,0 +1,32 @@
+
+
+===========================================Assumptions==========================================
+
+1. Task Generation
+   - Tasks are generated randomly using rand() and srand(time(0)) so values differ each run
+   - SimpleTask uses a random float between 1 and 1000
+   - ComplexTask uses a list of 10 to 15 random integers between 1 and 1000
+   - Task type (Simple or Complex) is chosen randomly with a 50/50 chance each iteration
+   - A 100ms sleep is added between each task to avoid flooding the queue
+
+2. Thread Safe Queue
+   - pop() keeps trying until it finds something in the queue
+   - pop_for_shutdown() is non-blocking and returns nullptr if the queue is empty
+     This is used during shutdown, so threads don't get stuck waiting
+
+3. Shutdown
+   - All three threads check the shutdown flag at the top of their loop
+   - TaskProcessor and PacketTransmitter use pop_for_shutdown() so they can
+     exit cleanly when the queue is empty during shutdown
+
+4. Float Byte Packing
+   - The processed float value is packed into bytes 1-4 using a pointer cast
+
+5. Simulation Duration
+   - Kept as 10 seconds as provided in main()
+   - Defined as SIMULATION_DURATION macro for clarity
+
+6. Processed Value Type
+   - Both SimpleTask and ComplexTask store the processed result as a float
+   - This keeps getProcessedValue() consistent across both task types
+   - ComplexTask sums integers but stores the result as a float for uniformity
